@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sınav Cevap Anahtarı</title>
+    <style>
+        :root {
+            /* Aydınlık Tema - Modern Gradient */
+            --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            --text-color: #2c3e50;
+            --card-bg: rgba(255, 255, 255, 0.4);
+            --card-border: rgba(255, 255, 255, 0.6);
+            --btn-bg: rgba(255, 255, 255, 0.6);
+            --btn-hover: rgba(255, 255, 255, 0.9);
+            --answer-bg: rgba(46, 204, 113, 0.2);
+            --answer-border: #2ecc71;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-mode {
+            /* Karanlık Tema - Derin Gradient */
+            --bg-gradient: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            --text-color: #f1f2f6;
+            --card-bg: rgba(15, 20, 30, 0.5);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --btn-bg: rgba(255, 255, 255, 0.1);
+            --btn-hover: rgba(255, 255, 255, 0.2);
+            --answer-bg: rgba(46, 204, 113, 0.15);
+            --answer-border: #27ae60;
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 15px;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Glassmorphism Efekti */
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        button {
+            background: var(--btn-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-color);
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 6px var(--shadow);
+        }
+
+        button:hover {
+            background: var(--btn-hover);
+            transform: translateY(-2px);
+        }
+
+        h1, h2 {
+            text-align: center;
+            margin-top: 0;
+        }
+
+        .question-item {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .question-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .toggle-btn {
+            font-size: 0.9em;
+            padding: 6px 15px;
+            border-radius: 8px;
+        }
+
+        /* Pop-up tarzı açılan cevap animasyonu */
+        .answer {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transform: scaleY(0.8);
+            transform-origin: top;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--answer-bg);
+            border-left: 5px solid var(--answer-border);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .answer.show {
+            max-height: 200px;
+            opacity: 1;
+            transform: scaleY(1);
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        /* İlerleme Çubuğu */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #2ecc71;
+            transition: width 0.4s ease;
+        }
+
+        .arabic {
+            font-size: 1.4em;
+            font-family: 'Amiri', 'Times New Roman', serif;
+            direction: rtl;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="glass-panel">
+        <h1>Sınav Cevap Anahtarı</h1>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="header-controls">
+            <button onclick="toggleTheme()">🌗 Temayı Değiştir</button>
+            <button onclick="showAll()">👁️ Hepsini Göster</button>
+            <button onclick="hideAll()">🙈 Hepsini Gizle</button>
+        </div>
+    </div>
+
+    <!-- BÖLÜM A -->
+    <div class="glass-panel">
+        <h2>A BÖLÜMÜ - TEMEL BİLGİ</h2>
+        
+        <div class="question-item">
+            <div class="question-text">1. ( ) Cezm, harfi kendinden önceki harfin harekesi ile birleştirir.</div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer"><b>Yanlış (Y)</b> - Cezm harfi sakin (harekesiz) okutur.</div>
+        </div>
+
+        <div class="question-item">
+            <div class="question-text">2. ( ) Şedde harfi bir defa okutur.</div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer"><b>Yanlış (Y)</b> - Şedde harfi iki defa okutur (biri cezimli, diğeri harekeli).</div>
+        </div>
+
+        <div class="question-item">
+            <div class="question-text">3. ( ) Med harfleri (ا - و - ى)'dir.</div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer"><b>Doğru (D)</b></div>
+        </div>
+
+        <div class="question-item">
+            <div class="question-text">4. ( ) Tenvin "n" sesi vermez.</div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer"><b>Yanlış (Y)</b> - Tenvin kelime sonuna "n" sesi katar.</div>
+        </div>
+
+        <div class="question-item">
+            <div class="question-text">5. ( ) Zamir yalnızca kelime başında bulunur.</div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer"><b>Yanlış (Y)</b> - Zamirler genellikle kelime sonunda bulunur (örn: hu, hi).</div>
+        </div>
+
+        <div class="question-item">
+            <div class="question-text">6. ( ) Lafzatullah'taki lam harfi her zaman ince okunur.</div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer"><b>Yanlış (Y)</b> - Kendinden önceki harfin harekesi üstün veya ötre ise kalın okunur.</div>
+        </div>
+
+        <div class="question-item">
+            <div class="question-text">7. ( ) Fetha üstün işaretidir.</div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer"><b>Doğru (D)</b></div>
+        </div>
+
+        <div class="question-item">
+            <div class="question-text">8. ( ) Kasr, uzatmayı ifade eder.</div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer"><b>Yanlış (Y)</b> - Kasr kısa okumaktır, uzatmayı ifade eden Med'dir.</div>
+        </div>
+
+        <div class="question-item">
+            <div class="question-text">9. ( ) Harflerin kelime içinde başta, ortada ve sonda yazılışları farklı olabilir.</div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer"><b>Doğru (D)</b></div>
+        </div>
+
+        <div class="question-item">
+            <div class="question-text">10. ( ) Şedde bulunan harf iki defa okunur.</div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer"><b>Doğru (D)</b></div>
+        </div>
+    </div>
+
+    <!-- BÖLÜM B -->
+    <div class="glass-panel">
+        <h2>B BÖLÜMÜ - KAVRAMA VE AYIRT ETME (Okunuşlar)</h2>
+        
+        <div class="question-item"><div class="question-text arabic">1. مِنْهُمْ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Minhum</div></div>
+        <div class="question-item"><div class="question-text arabic">2. ثُمَّ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Sümme</div></div>
+        <div class="question-item"><div class="question-text arabic">3. قَالَ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Kâle</div></div>
+        <div class="question-item"><div class="question-text arabic">4. كِتَابٌ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Kitâbün</div></div>
+        <div class="question-item"><div class="question-text arabic">5. رَبُّهُ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Rabbühû</div></div>
+        <div class="question-item"><div class="question-text arabic">6. هٰذَا</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Hâzâ</div></div>
+        <div class="question-item"><div class="question-text arabic">7. عَلَيْهِمْ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Aleyhim</div></div>
+        <div class="question-item"><div class="question-text arabic">8. حَسَنَةٌ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Hasenetün</div></div>
+        <div class="question-item"><div class="question-text arabic">9. لَهُ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Lehû</div></div>
+        <div class="question-item"><div class="question-text arabic">10. دَاوُدُ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Dâvûd</div></div>
+    </div>
+
+    <!-- BÖLÜM C -->
+    <div class="glass-panel">
+        <h2>C BÖLÜMÜ - UYGULAMA (Okunuşlar)</h2>
+        <div class="question-item"><div class="question-text arabic">1. مُؤْمِنِينَ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Mü'minîne</div></div>
+        <div class="question-item"><div class="question-text arabic">2. يَسْتَغْفِرُونَ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Yestağfirûne</div></div>
+        <div class="question-item"><div class="question-text arabic">3. لِلَّهِ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Lillâhi</div></div>
+        <div class="question-item"><div class="question-text arabic">4. فَصْلٌ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Faslün</div></div>
+        <div class="question-item"><div class="question-text arabic">5. وَالْعَصْرِ</div><button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button><div class="answer">Vel'asr</div></div>
+    </div>
+
+    <!-- BÖLÜM D -->
+    <div class="glass-panel">
+        <h2>D BÖLÜMÜ - OKUMA VE YORUMLAMA</h2>
+        <div class="question-item">
+            <div class="question-text">Aşağıdaki ayette 1 med, 1 şedde, 1 cezm ve 1 tenvin örneği gösteriniz:<br><br> <span class="arabic">إِنَّ مَعَ الْعُسْرِ يُسْرًا</span></div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer">
+                <b>Şedde:</b> إِنَّ (Nun harfindeki işaret)<br>
+                <b>Cezm:</b> الْعُسْرِ (Lam ve Sin harflerindeki işaret)<br>
+                <b>Tenvin:</b> يُسْرًا (Sondaki iki üstün)<br>
+                <b>Med:</b> يُسْرًا (Sondaki uzatan Elif)
+            </div>
+        </div>
+    </div>
+
+    <!-- BÖLÜM E -->
+    <div class="glass-panel">
+        <h2>E BÖLÜMÜ - YAZMA BECERİSİ</h2>
+        <div class="question-item">
+            <div class="question-text">'Bismillahirrahmanirrahim' ifadesini harekeleriyle birlikte yazınız.</div>
+            <button class="toggle-btn" onclick="toggleAnswer(this)">Cevabı Göster</button>
+            <div class="answer arabic" style="text-align: center; font-size: 2em; padding: 20px;">
+                بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function updateProgress() {
+        const total = document.querySelectorAll('.answer').length;
+        const shown = document.querySelectorAll('.answer.show').length;
+        const percentage = (shown / total) * 100;
+        document.getElementById('progressBar').style.width = percentage + '%';
+    }
+
+    function toggleAnswer(btn) {
+        const answerDiv = btn.nextElementSibling;
+        answerDiv.classList.toggle('show');
+        btn.textContent = answerDiv.classList.contains('show') ? 'Cevabı Gizle' : 'Cevabı Göster';
+        updateProgress();
+    }
+
+    function showAll() {
+        document.querySelectorAll('.answer').forEach(el => el.classList.add('show'));
+        document.querySelectorAll('.toggle-btn').forEach(btn => btn.textContent = 'Cevabı Gizle');
+        updateProgress();
+    }
+
+    function hideAll() {
+        document.querySelectorAll('.answer').forEach(el => el.classList.remove('show'));
+        document.querySelectorAll('.toggle-btn').forEach(btn => btn.textContent = 'Cevabı Göster');
+        updateProgress();
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+    }
+</script>
+
+</body>
+</html>
